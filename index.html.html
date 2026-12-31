@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para mi Ali</title>
+<meta name="claude:search" content="Carta interactiva de Año Nuevo en español. Se toca el sobre para abrirla y se toca el cielo para lanzar fuegos artificiales en forma de corazón, con sonido opcional. Fondo azul noche, corazones flotantes y papel de carta romántico.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--noche:#0a1030;--alba:#2a1a4a;--papel:#fbf3ea;--tinta:#2b1c3d;--rosa:#e8527a;--oro:#f2c46d;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--noche),var(--alba)) fixed;color:var(--papel);font:600 1.22rem/1.65 "Cormorant Garamond",Georgia,serif;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px 90px}
+h1{font:700 clamp(2.4rem,11vw,4.2rem)/1.15 "Dancing Script",cursive;color:var(--oro);margin:0 0 28px;text-align:center}
+#sobre{width:min(320px,86vw);aspect-ratio:3/2;border:0;border-radius:10px;cursor:pointer;position:relative;background:var(--papel);overflow:hidden;box-shadow:0 18px 60px #0008}
+#sobre::before{content:"";position:absolute;inset:0;background:#efdfd0;clip-path:polygon(0 0,100% 0,50% 58%)}
+#sobre span{position:absolute;left:50%;top:56%;translate:-50% -50%;font-size:3.6rem;color:var(--rosa);animation:latido 1.3s infinite}
+@keyframes latido{15%,45%{scale:1.2}30%{scale:1}}
+p.pista{margin:18px 0 0;text-align:center}
+article{display:none;width:min(620px,100%);background:var(--papel);color:var(--tinta);padding:clamp(22px,6vw,48px);border-radius:8px;box-shadow:0 18px 60px #0008}
+article p{margin:0 0 1em}
+.saludo,.firma{font:700 1.8rem/1.4 "Dancing Script",cursive;color:#b72d58}
+.firma{text-align:right;margin:0}
+.abierta article{display:block;animation:sube .9s ease-out}
+.abierta #sobre,.abierta .pista.inicio{display:none}
+@keyframes sube{from{opacity:0;transform:translateY(60px) scale(.95)}}
+#sonido{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:inherit;font-size:1rem;background:#fbf3ea;color:var(--tinta);border:0;border-radius:30px;padding:8px 16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+.c{position:fixed;bottom:-40px;color:var(--rosa);pointer-events:none;animation:flota linear forwards}
+@keyframes flota{to{transform:translate(30px,-112vh) rotate(25deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.c{display:none}}
+</style>
+</head>
+<body>
+<canvas id="cielo" aria-hidden="true"></canvas>
+<main>
+<h1>Feliz Año Nuevo</h1>
+<button id="sobre" aria-label="Abrir la carta"><span>♥</span></button>
+<p class="pista inicio">Toca el corazón para abrir tu carta</p>
+<article>
+<p class="saludo">Para mi Ali,</p>
+<p>Feliz Año Nuevo, amo.</p>
+<p>Mientras el año termina y empieza uno nuevo, me detengo a pensar en lo mucho que ha cambiado mi vida desde que llegaste. Me siento profundamente feliz de haberte conocido y de que hoy estés presente en mi día a día. Hay personas que pasan por el camino y otras que lo iluminan; tú, sin duda, eres de esas.</p>
+<p>Quiero que este nuevo año esté lleno de éxito para ti, amo: que cada meta que te propongas se cumpla, que tus proyectos crezcan y que la vida te devuelva con creces todo lo bonito que eres. Deseo también que sea un año en el que podamos estar juntos, compartir más conversaciones, más risas y construir recuerdos que se queden para siempre.</p>
+<p>Me encantaría estar presente en todos tus momentos felices —en los grandes logros y en los pequeños detalles que hacen que un día valga la pena—, celebrando contigo y acompañándote en cada paso.</p>
+<p>Gracias por existir, por tu compañía y por este comienzo que me ilusiona tanto.</p>
+<p class="firma">Con todo mi cariño,<br>Juan</p>
+</article>
+</main>
+<button id="sonido" aria-pressed="true">Sonido: sí</button>
+<script>
+const cv=document.getElementById('cielo'),g=cv.getContext('2d'),btn=document.getElementById('sonido');
+const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,chispas=[],audio,suena=true,abierta=false;
+function medir(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',medir);medir();
+function boom(){
+ if(!audio||!suena)return;
+ const n=audio.sampleRate*.7,b=audio.createBuffer(1,n,audio.sampleRate),x=b.getChannelData(0);
+ for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+ const s=audio.createBufferSource(),f=audio.createBiquadFilter(),v=audio.createGain();
+ s.buffer=b;f.type='lowpass';f.frequency.value=900;v.gain.value=.35;
+ s.connect(f);f.connect(v);v.connect(audio.destination);s.start();
+}
+function fuego(x=W*(.12+Math.random()*.76),y=H*(.08+Math.random()*.4)){
+ if(quieto)return;
+ const tono=[340,42,280,200][Math.random()*4|0],corazon=Math.random()<.6,e=Math.min(W,H)/170;
+ for(let i=0;i<70;i++){
+  const t=i/70*Math.PI*2;
+  let vx,vy;
+  if(corazon){vx=16*Math.sin(t)**3/6;vy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/6}
+  else{const r=1+Math.random()*2;vx=Math.cos(t)*r;vy=Math.sin(t)*r}
+  chispas.push({x,y,vx:vx*e*.75,vy:vy*e*.75,vida:1,tono});
+ }
+ boom();
+}
+(function pintar(){
+ g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,.2)';g.fillRect(0,0,W,H);
+ g.globalCompositeOperation='lighter';
+ for(const p of chispas){p.x+=p.vx;p.y+=p.vy;p.vx*=.96;p.vy=p.vy*.96+.025;p.vida-=.011;
+  g.fillStyle=`hsla(${p.tono},95%,68%,${Math.max(p.vida,0)})`;g.beginPath();g.arc(p.x,p.y,2,0,7);g.fill()}
+ chispas=chispas.filter(p=>p.vida>0);
+ requestAnimationFrame(pintar);
+})();
+function corazon(){
+ const s=document.createElement('span');s.className='c';s.textContent='♥';
+ s.style.cssText=`left:${Math.random()*95}%;font-size:${12+Math.random()*22}px;opacity:${.5+Math.random()*.5};animation-duration:${6+Math.random()*6}s`;
+ s.onanimationend=()=>s.remove();document.body.appendChild(s);
+}
+if(!quieto)setInterval(()=>{if(!document.hidden)corazon()},600);
+function iniciarAudio(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}}
+document.getElementById('sobre').onclick=e=>{
+ e.stopPropagation();iniciarAudio();abierta=true;document.body.classList.add('abierta');
+ for(let i=0;i<5;i++)setTimeout(fuego,i*350);
+ setInterval(()=>{if(!document.hidden)fuego()},2600);
+};
+btn.onclick=e=>{e.stopPropagation();suena=!suena;btn.textContent='Sonido: '+(suena?'sí':'no');btn.setAttribute('aria-pressed',suena);if(suena)iniciarAudio()};
+addEventListener('click',e=>{iniciarAudio();fuego(e.clientX,e.clientY)});
+setTimeout(fuego,500);
+</script>
+</body>
+</html>
